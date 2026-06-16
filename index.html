@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Reading Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #faf7f2;
+    --cream: #f2ece0;
+    --amber: #c8882a;
+    --amber-light: #f5dfa8;
+    --amber-pale: #fdf6e3;
+    --green: #3a7d5a;
+    --green-light: #d4ede0;
+    --muted: #8a7e6a;
+    --border: #e0d8c8;
+    --shadow: rgba(26,18,9,0.10);
+    --t1: #4caf8a;
+    --t2: #5b9fd8;
+    --t3: #d4933a;
+    --t4: #d07040;
+    --t5: #c24545;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 32px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(200,136,42,0.15);
+    pointer-events: none;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    font-size: 0.82rem;
+    color: rgba(250,247,242,0.6);
+    margin-top: 4px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    flex: 1;
+    padding: 14px 16px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  /* PROGRESS BAR */
+  .overall-progress {
+    padding: 14px 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+  }
+  .prog-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .prog-track {
+    height: 8px;
+    background: var(--cream);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--amber));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* FILTER TABS */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    padding: 12px 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.76rem;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .filter-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .filter-btn:hover:not(.active) {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  /* BOOK LIST */
+  .book-list {
+    padding: 10px 14px 80px;
+  }
+
+  .tier-section { margin-bottom: 10px; }
+  .tier-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 10px 6px 6px;
+    font-weight: 500;
+  }
+
+  .book-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: box-shadow 0.15s, transform 0.15s;
+    cursor: pointer;
+    position: relative;
+  }
+  .book-card:hover {
+    box-shadow: 0 4px 16px var(--shadow);
+    transform: translateY(-1px);
+  }
+  .book-card.done {
+    background: var(--green-light);
+    border-color: #b5d9c8;
+  }
+  .book-card.reading {
+    background: var(--amber-pale);
+    border-color: var(--amber-light);
+    border-left: 3px solid var(--amber);
+  }
+
+  .rank-badge {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--cream);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .book-card.done .rank-badge { background: #a8d9be; color: var(--green); }
+
+  .book-main { flex: 1; min-width: 0; }
+  .book-title-row {
+    display: flex; align-items: flex-start; gap: 7px;
+    flex-wrap: wrap;
+  }
+  .book-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    flex: 1;
+    min-width: 0;
+  }
+  .book-card.done .book-name { text-decoration: line-through; color: var(--green); }
+
+  .tier-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .book-note {
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* Reading progress slider */
+  .read-progress-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .read-progress-row input[type=range] {
+    flex: 1;
+    height: 4px;
+    -webkit-appearance: none;
+    background: var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    outline: none;
+  }
+  .read-progress-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--amber);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .read-progress-row input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--amber);
+    cursor: pointer;
+    border: none;
+  }
+  .pct-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--amber);
+    min-width: 30px;
+    text-align: right;
+  }
+
+  /* Status buttons */
+  .status-row {
+    display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .status-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .status-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .status-btn.active-not-started { background: var(--cream); border-color: var(--border); color: var(--ink); }
+  .status-btn.active-reading { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .status-btn.active-done { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* Notes textarea */
+  .note-area {
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    resize: none;
+    min-height: 48px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .note-area:focus { border-color: var(--amber); }
+  .note-area::placeholder { color: #bbb; }
+
+  /* Rating stars */
+  .stars-row {
+    display: flex; gap: 2px; margin-top: 6px;
+  }
+  .star {
+    font-size: 1rem;
+    cursor: pointer;
+    color: #ddd;
+    transition: color 0.1s, transform 0.1s;
+    user-select: none;
+  }
+  .star:hover, .star.lit { color: var(--amber); }
+  .star:hover { transform: scale(1.2); }
+
+  /* Expand toggle */
+  .expand-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 0.85rem;
+    padding: 0; margin-left: 4px;
+    transition: color 0.15s;
+  }
+  .expand-btn:hover { color: var(--amber); }
+
+  .expanded-section { display: none; }
+  .expanded-section.open { display: block; }
+
+  /* Date badge */
+  .date-badge {
+    font-size: 0.65rem;
+    color: var(--green);
+    background: var(--green-light);
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+
+  /* FAB Add Button */
+  .fab {
+    position: fixed;
+    bottom: 24px; right: 20px;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: #fff;
+    font-size: 1.5rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(200,136,42,0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .fab:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(200,136,42,0.5); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(26,18,9,0.45);
+    z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 24px 22px 20px;
+    width: 90%; max-width: 360px;
+    box-shadow: 0 8px 32px rgba(26,18,9,0.2);
+  }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  .modal label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+    margin-top: 12px;
+  }
+  .modal input, .modal select, .modal textarea {
+    width: 100%;
+    padding: 8px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--amber); }
+  .modal textarea { resize: none; min-height: 60px; }
+  .modal-actions {
+    display: flex; gap: 8px; margin-top: 18px;
+  }
+  .modal-btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .modal-btn:hover { opacity: 0.85; }
+  .modal-btn-cancel { background: var(--cream); color: var(--muted); }
+  .modal-btn-add { background: var(--amber); color: #fff; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 9px 20px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    transition: transform 0.3s ease;
+    z-index: 999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 My Reading Journey</h1>
+  <p id="header-subtitle">Track my progress through — books — easiest to hardest</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-val" id="stat-done">0</div>
+    <div class="stat-lbl">Finished</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-reading">0</div>
+    <div class="stat-lbl">Reading</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-left">32</div>
+    <div class="stat-lbl">To Read</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-pct">0%</div>
+    <div class="stat-lbl">Done</div>
+  </div>
+</div>
+
+<div class="overall-progress">
+  <div class="prog-label">
+    <span>Overall Progress</span>
+    <span id="prog-text">0 / 32 books</span>
+  </div>
+  <div class="prog-track">
+    <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="filter-row">
+  <button class="filter-btn active" id="filter-all-btn" onclick="setFilter('all', this)">All</button>
+  <button class="filter-btn" onclick="setFilter('reading', this)">📖 Reading</button>
+  <button class="filter-btn" onclick="setFilter('done', this)">✅ Done</button>
+  <button class="filter-btn" onclick="setFilter('not-started', this)">⬜ To Read</button>
+  <button class="filter-btn" onclick="setFilter('t1', this)">🌱 Beginner</button>
+  <button class="filter-btn" onclick="setFilter('t2', this)">📗 Elementary</button>
+  <button class="filter-btn" onclick="setFilter('t3', this)">📘 Intermediate</button>
+  <button class="filter-btn" onclick="setFilter('t4', this)">📙 Advanced</button>
+  <button class="filter-btn" onclick="setFilter('t5', this)">📕 Expert</button>
+</div>
+
+<div class="book-list" id="book-list"></div>
+<button class="fab" onclick="openAddModal()" title="Add a book">＋</button>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeAddModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>Add a New Book</h2>
+    <label>Title *</label>
+    <input type="text" id="new-title" placeholder="Book title" />
+    <label>Difficulty</label>
+    <select id="new-tier">
+      <option value="t1">🌱 Tier 1 — Beginner</option>
+      <option value="t2">📗 Tier 2 — Elementary</option>
+      <option value="t3" selected>📘 Tier 3 — Intermediate</option>
+      <option value="t4">📙 Tier 4 — Advanced</option>
+      <option value="t5">📕 Tier 5 — Expert</option>
+    </select>
+    <label>Note (optional)</label>
+    <textarea id="new-note" placeholder="Short description or why you want to read it…"></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-cancel" onclick="closeAddModal()">Cancel</button>
+      <button class="modal-btn modal-btn-add" onclick="addBook()">Add Book</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BOOKS = [
+  // Tier 1
+  { rank:1,  tier:'t1', title:'Animal Farm', note:'Simple fable, short sentences, classic allegory' },
+  { rank:2,  tier:'t1', title:'1984', note:'Clear prose, vivid storytelling, some political vocab' },
+  { rank:3,  tier:'t1', title:'The Great Gatsby', note:'Poetic but short; standard high-school reading level' },
+  { rank:4,  tier:'t1', title:'Anxious People', note:'Conversational modern Swedish (translated) fiction' },
+  // Tier 2
+  { rank:5,  tier:'t2', title:'Outliers: The Story of Success', note:'Engaging narrative nonfiction, accessible vocabulary' },
+  { rank:6,  tier:'t2', title:'Sapiens: A Brief History of Humankind', note:'Flows well; broad but not technical language' },
+  { rank:7,  tier:'t2', title:'What Makes Love Last', note:'Conversational psychology, everyday language' },
+  { rank:8,  tier:'t2', title:'Freakonomics', note:'Journalistic style, fun and readable' },
+  { rank:9,  tier:'t2', title:'Principles by Ray Dalio', note:'Structured but plain prose; some business jargon' },
+  { rank:10, tier:'t2', title:'The Essays of Warren Buffett', note:'Business English, clear but requires finance context' },
+  // Tier 3
+  { rank:11, tier:'t3', title:'The Selfish Gene', note:'Rich scientific vocab; Dawkins writes very well though' },
+  { rank:12, tier:'t3', title:'Make It Clear', note:'Academic writing guide; meta but accessible' },
+  { rank:13, tier:'t3', title:'The Haunting of Hill House', note:'Literary horror; long, layered sentences' },
+  { rank:14, tier:'t3', title:'The Diving Bell and the Butterfly', note:'Poetic memoir; translated; emotionally dense' },
+  { rank:15, tier:'t3', title:'King, Warrior, Magician, Lover', note:'Jungian archetypes; abstract psychological language' },
+  { rank:16, tier:'t3', title:'When Genius Failed', note:'Finance narrative; requires some Wall Street familiarity' },
+  { rank:17, tier:'t3', title:'Legend of the Galactic Heroes', note:'Translated sci-fi epic; political and strategic depth' },
+  { rank:18, tier:'t3', title:'Marie Antoinette', note:'Elegant biographical prose; formal historical style' },
+  // Tier 4
+  { rank:19, tier:'t4', title:'The Game', note:'Subculture slang + psychology; dense social analysis' },
+  { rank:20, tier:'t4', title:'Reminiscences of a Stock Operator', note:'Early 20th-c. prose; financial jargon; archaic style' },
+  { rank:21, tier:'t4', title:'The Clash of Civilizations', note:'Academic political science; dense argumentation' },
+  { rank:22, tier:'t4', title:'The End of Eternity', note:'Dense sci-fi concepts; dated prose style' },
+  { rank:23, tier:'t4', title:'The Mythical Man-Month', note:'Tech classic; 1970s engineering prose, industry jargon' },
+  { rank:24, tier:'t4', title:'Homo Ludens', note:'Scholarly cultural philosophy; abstract and formal' },
+  { rank:25, tier:'t4', title:'Faust', note:'Classical text; requires cultural/literary context' },
+  // Tier 5
+  { rank:26, tier:'t5', title:'Beyond Good and Evil', note:'Aphoristic, deeply philosophical, requires re-reading' },
+  { rank:27, tier:'t5', title:'The Republic', note:'Ancient philosophy in translation; dense dialogues' },
+  { rank:28, tier:'t5', title:'Similes of the Buddha: An Introduction', note:'Ancient Pali text; religious/philosophical terminology' },
+  { rank:29, tier:'t5', title:'Han Fei Tzu', note:'Classical Chinese political philosophy in translation' },
+  { rank:30, tier:'t5', title:'Theory of Games and Economic Behavior', note:'Formal mathematics + economics; highly technical' },
+  { rank:31, tier:'t5', title:'Notes of Debates in the Federal Convention of 1787', note:'18th-c. political oratory; archaic grammar and phrasing' },
+  { rank:32, tier:'t5', title:'The Norton Anthology of World Literature', note:'Spans all eras/genres; scholarly apparatus; enormous scope' },
+];
+
+const TIER_COLORS = { t1:'#4caf8a', t2:'#5b9fd8', t3:'#d4933a', t4:'#d07040', t5:'#c24545' };
+const TIER_LABELS = { t1:'🌱 Tier 1 — Beginner', t2:'📗 Tier 2 — Elementary–Intermediate', t3:'📘 Tier 3 — Intermediate', t4:'📙 Tier 4 — Advanced', t5:'📕 Tier 5 — Expert' };
+
+let data = {}; // { rank: { status, progress, rating, note, doneDate } }
+let expanded = {};
+let currentFilter = 'all';
+let customBooks = []; // user-added books
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem('readingTracker_v2');
+    if (raw) data = JSON.parse(raw);
+  } catch(e) { data = {}; }
+  try {
+    const cb = localStorage.getItem('readingTracker_custom');
+    if (cb) customBooks = JSON.parse(cb);
+  } catch(e) { customBooks = []; }
+  customBooks.forEach(b => { if (!BOOKS.find(x => x.rank === b.rank)) BOOKS.push(b); });
+}
+function saveData() {
+  try { localStorage.setItem('readingTracker_v2', JSON.stringify(data)); } catch(e) {}
+}
+function saveCustomBooks() {
+  try { localStorage.setItem('readingTracker_custom', JSON.stringify(customBooks)); } catch(e) {}
+}
+
+function openAddModal() {
+  document.getElementById('new-title').value = '';
+  document.getElementById('new-note').value = '';
+  document.getElementById('new-tier').value = 't3';
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('new-title').focus(), 50);
+}
+function closeAddModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+function addBook() {
+  const title = document.getElementById('new-title').value.trim();
+  if (!title) { document.getElementById('new-title').focus(); return; }
+  const tier = document.getElementById('new-tier').value;
+  const note = document.getElementById('new-note').value.trim();
+  const maxRank = BOOKS.reduce((m, b) => Math.max(m, b.rank), 0);
+  const newBook = { rank: maxRank + 1, tier, title, note };
+  BOOKS.push(newBook);
+  customBooks.push(newBook);
+  saveCustomBooks();
+  document.getElementById('modal-overlay').classList.remove('open');
+  updateHeader();
+  render();
+  toast('📚 "' + title + '" added!');
+}
+
+function getBook(rank) {
+  if (!data[rank]) data[rank] = { status:'not-started', progress:0, rating:0, note:'', doneDate:'' };
+  return data[rank];
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function updateHeader() {
+  document.getElementById('header-subtitle').textContent =
+    `Track my progress through ${BOOKS.length} books — easiest to hardest`;
+  document.getElementById('filter-all-btn').textContent = `All (${BOOKS.length})`;
+}
+
+function updateStats() {
+  const done = BOOKS.filter(b => getBook(b.rank).status === 'done').length;
+  const reading = BOOKS.filter(b => getBook(b.rank).status === 'reading').length;
+  const left = BOOKS.length - done - reading;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-reading').textContent = reading;
+  document.getElementById('stat-left').textContent = left;
+  document.getElementById('stat-pct').textContent = Math.round(done/BOOKS.length*100) + '%';
+  document.getElementById('prog-fill').style.width = (done/BOOKS.length*100) + '%';
+  document.getElementById('prog-text').textContent = `${done} / ${BOOKS.length} books`;
+}
+
+function render() {
+  const container = document.getElementById('book-list');
+  container.innerHTML = '';
+
+  let visible = BOOKS.filter(b => {
+    const bd = getBook(b.rank);
+    if (currentFilter === 'all') return true;
+    if (currentFilter === 'done') return bd.status === 'done';
+    if (currentFilter === 'reading') return bd.status === 'reading';
+    if (currentFilter === 'not-started') return bd.status === 'not-started';
+    return b.tier === currentFilter;
+  });
+
+  // Group by tier
+  const grouped = {};
+  visible.forEach(b => {
+    if (!grouped[b.tier]) grouped[b.tier] = [];
+    grouped[b.tier].push(b);
+  });
+
+  ['t1','t2','t3','t4','t5'].forEach(tier => {
+    if (!grouped[tier] || grouped[tier].length === 0) return;
+    const section = document.createElement('div');
+    section.className = 'tier-section';
+    const tHeader = document.createElement('div');
+    tHeader.className = 'tier-title';
+    tHeader.textContent = TIER_LABELS[tier];
+    section.appendChild(tHeader);
+
+    grouped[tier].forEach(book => {
+      const bd = getBook(book.rank);
+      const card = document.createElement('div');
+      card.className = 'book-card' + (bd.status==='done'?' done':'') + (bd.status==='reading'?' reading':'');
+      card.innerHTML = `
+        <div class="rank-badge">${bd.status==='done' ? '✓' : book.rank}</div>
+        <div class="book-main">
+          <div class="book-title-row">
+            <div class="book-name">${book.title}</div>
+            <div class="tier-dot" style="background:${TIER_COLORS[book.tier]}"></div>
+            <button class="expand-btn" onclick="toggleExpand(event, ${book.rank})" title="Details">${expanded[book.rank]?'▲':'▼'}</button>
+          </div>
+          <div class="book-note">${book.note}</div>
+          ${bd.doneDate ? `<div class="date-badge">Finished ${bd.doneDate}</div>` : ''}
+          ${bd.status==='reading' ? `
+          <div class="read-progress-row">
+            <input type="range" min="0" max="100" value="${bd.progress}"
+              oninput="updateProgress(${book.rank}, this.value)"
+              onchange="updateProgress(${book.rank}, this.value)"
+              onclick="event.stopPropagation()">
+            <span class="pct-label" id="pct-${book.rank}">${bd.progress}%</span>
+          </div>` : ''}
+          <div class="expanded-section ${expanded[book.rank]?'open':''}" id="exp-${book.rank}">
+            <div class="status-row">
+              <button class="status-btn ${bd.status==='not-started'?'active-not-started':''}"
+                onclick="setStatus(event,${book.rank},'not-started')">⬜ Not Started</button>
+              <button class="status-btn ${bd.status==='reading'?'active-reading':''}"
+                onclick="setStatus(event,${book.rank},'reading')">📖 Reading</button>
+              <button class="status-btn ${bd.status==='done'?'active-done':''}"
+                onclick="setStatus(event,${book.rank},'done')">✅ Done</button>
+            </div>
+            <div class="stars-row" id="stars-${book.rank}">
+              ${[1,2,3,4,5].map(s=>`<span class="star ${bd.rating>=s?'lit':''}" onclick="setRating(event,${book.rank},${s})">★</span>`).join('')}
+            </div>
+            <textarea class="note-area" placeholder="Add notes, favorite quotes…"
+              onblur="saveNote(${book.rank}, this.value)"
+              onclick="event.stopPropagation()">${bd.note||''}</textarea>
+            <button class="status-btn" style="margin-top:8px;color:#c24545;border-color:#c24545;"
+              onclick="deleteBook(event,${book.rank})">🗑 Delete Book</button>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', () => toggleExpand2(book.rank));
+      section.appendChild(card);
+    });
+
+    container.appendChild(section);
+  });
+
+  if (visible.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:0.85rem;">No books in this category yet.</div>';
+  }
+
+  updateStats();
+}
+
+function toggleExpand(e, rank) {
+  e.stopPropagation();
+  toggleExpand2(rank);
+}
+function toggleExpand2(rank) {
+  expanded[rank] = !expanded[rank];
+  render();
+}
+
+function setStatus(e, rank, status) {
+  e.stopPropagation();
+  const bd = getBook(rank);
+  bd.status = status;
+  if (status === 'done') {
+    bd.progress = 100;
+    bd.doneDate = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+    toast('🎉 Finished! Great job!');
+  } else if (status === 'reading') {
+    bd.doneDate = '';
+    if (bd.progress === 100) bd.progress = 0;
+    toast('📖 Added to Reading!');
+  } else {
+    bd.doneDate = '';
+    toast('Moved to To Read');
+  }
+  saveData();
+  render();
+}
+
+function updateProgress(rank, val) {
+  getBook(rank).progress = parseInt(val);
+  const el = document.getElementById('pct-'+rank);
+  if (el) el.textContent = val + '%';
+  saveData();
+  updateStats();
+}
+
+function setRating(e, rank, val) {
+  e.stopPropagation();
+  getBook(rank).rating = val;
+  saveData();
+  const container = document.getElementById('stars-'+rank);
+  if (container) {
+    container.querySelectorAll('.star').forEach((s,i) => {
+      s.classList.toggle('lit', i < val);
+    });
+  }
+  toast('Rated ' + '★'.repeat(val));
+}
+
+function saveNote(rank, val) {
+  getBook(rank).note = val;
+  saveData();
+}
+
+function deleteBook(e, rank) {
+  e.stopPropagation();
+  const idx = BOOKS.findIndex(b => b.rank === rank);
+  if (idx !== -1) BOOKS.splice(idx, 1);
+  const cidx = customBooks.findIndex(b => b.rank === rank);
+  if (cidx !== -1) customBooks.splice(cidx, 1);
+  delete data[rank];
+  delete expanded[rank];
+  saveData();
+  saveCustomBooks();
+  updateHeader();
+  render();
+  toast('Book removed.');
+}
+
+loadData();
+updateHeader();
+render();
+</script>
+</body>
+</html>
